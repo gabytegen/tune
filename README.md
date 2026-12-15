@@ -10,7 +10,11 @@ you where the limit went, and fixes it with one yes.
 
 **Replayed over three months of real Claude Code history, tune's settings cut usage by an
 estimated 41%** (15% to 52% by month, and varies by user, depending on how long the
-chats run). Run `npm run estimate` to see your own.
+chats run). Once it is installed, run this in a terminal to see your own:
+
+```
+node ~/.claude/plugins/marketplaces/tune/bench/estimate.mjs
+```
 
 ## Install
 
@@ -123,10 +127,11 @@ match. The idea of turning history into rules is also in
 
 ## Measuring it
 
-`npm run estimate` replays your own Claude Code history and prices what the same
-replies would have cost with tune's settings and rules in place. `--from` and `--to`
-pick a date range (use the days before you ran `/tune:up`). `node bench/run.mjs` runs
-four fixed tasks headless, with and without tune.
+The command at the top of this page replays your own Claude Code history and prices
+what the same replies would have cost with tune's settings and rules in place. It covers
+the last 30 days; `--from` and `--to` pick a date range (use the days before you ran
+`/tune:up`). In a clone of this repo, `npm run estimate` does the same, and
+`node bench/run.mjs` runs four fixed tasks headless, with and without tune.
 
 ## How it works
 
