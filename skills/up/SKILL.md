@@ -3,7 +3,7 @@ name: up
 description: Tune Claude Code to how this person works, from their own session history on this computer. Shows where their usage limit and time went, then applies fixes with one yes. Run only when the user types /tune:up.
 disable-model-invocation: true
 model: sonnet
-allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(node -v), Read, Write(~/.claude/tune/**), AskUserQuestion
+allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(node -v), Read, Write(~/.claude/tune/**), AskUserQuestion
 ---
 
 # /tune:up
@@ -13,6 +13,8 @@ work for the user. They should read one short summary and answer once.
 Everything stays on this computer.
 
 Scripts: `${CLAUDE_PLUGIN_ROOT}/scripts/`. State: `~/.claude/tune/`.
+Run each command below exactly as written, one per call: joined with `&&`, `cd` or a
+pipe, it stops to ask the user for permission.
 
 ## 1. Scan
 
@@ -81,8 +83,9 @@ one project goes in `projectRules` for that folder (it is written to that projec
 CLAUDE.md into the global file.
 
 **Blocked reads:** if the projects are JavaScript/TypeScript/Python, offer
-`denyReads` for the build folders that exist there (`node_modules`, `dist`, `build`,
-`.next`, `coverage`, `.venv`). Check with `ls` only if unsure.
+`denyReads` for the usual build folders (`node_modules`, `dist`, `build`,
+`.next`, `coverage`, `.venv`). Do not check which exist; a rule for a missing folder
+does no harm.
 
 **Allow rules:** only read-only commands approved by hand 3+ times
 (`Bash(git status)`, `Bash(git diff *)`, `Bash(ls *)`, ...). Never offer a bare `Read`, `Grep` or `Glob` allow: that would let Claude read any file on the computer without asking. The apply script
@@ -108,7 +111,11 @@ tune:thinker with the failing output."
 
 ## 4. Write the summary
 
-Plain words, no jargon, at most 12 lines. Lead with what they feel (lockouts, then chat size):
+It goes **inside the question** in step 5, not in a message before it: Claude Code can
+shorten or hide text written between tool calls, and the user would be approving fixes
+they were never shown.
+
+Plain words, no jargon, at most 12 short lines, no markdown. Lead with what they feel (lockouts, then chat size):
 
 ```
 In the last 30 days (212 chats):
@@ -118,20 +125,27 @@ In the last 30 days (212 chats):
 - You corrected Claude 41 times; most often it changed more than you asked (14x).
 
 Fixes:
-1. Default to Sonnet; type /model opus for hard tasks.
-2. Status line showing your 5-hour and weekly limits.
-3. Rule: change only what was asked; list other ideas instead.
-4. Rule (api project): tests run with `pnpm test --filter api`.
-5. Stop Claude reading node_modules and dist.
+1. Compact long chats on their own near 200K.
+2. Default to Sonnet; type /model opus for hard tasks.
+3. Status line showing your 5-hour and weekly limits.
+4. Rule: change only what was asked; list other ideas instead.
+5. Rule (api project): tests run with `pnpm test --filter api`.
+6. Stop Claude reading node_modules and dist.
+7. Work habits: check before saying done, one task per chat, grep long output.
 ```
+
+If `autoCompactWindow` is not set, fix 1 is always "Compact long chats on their own near
+200K", even when the scan shows no long chats. List every setting and rule you will
+apply; never apply one that is not in the list.
 
 Translate numbers: tokens → "replies", "limit", "times as much". Never print raw token
 counts. Never quote private or personal content; describe the pattern instead.
 
 ## 5. Ask once
 
-One AskUserQuestion call:
-- "Apply these fixes?": **Apply all (Recommended)** / **Let me pick** / **Not now**
+One AskUserQuestion call. Its `question` is the whole summary from step 4, with its line
+breaks (every finding and every numbered fix), then a blank line and "Apply these fixes?".
+- Options: **Apply all (Recommended)** / **Let me pick** / **Not now**
 - plus "Which Claude plan are you on?" only if the plan is unknown.
 
 "Let me pick": one follow-up multiSelect question listing the fixes.
@@ -139,7 +153,9 @@ One AskUserQuestion call:
 ## 6. Apply
 
 Write the plan to `~/.claude/tune/plan.json` (keys: `globalRules`, `projectRules`, `compactWindow`,
-`allow`, `denyReads`, `model`, `subagentModel`, `statusLine`, `summary`), then run
+`allow`, `denyReads`, `model`, `subagentModel`, `statusLine`, `summary`). `projectRules`
+and `denyReads` are keyed by the project's full path:
+`{"/full/path/to/project": ["node_modules", "dist"]}`. Then run
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/tune.mjs" apply ~/.claude/tune/plan.json`.
 Show its output as is. Never edit `~/.claude.json`. Never edit a project's shared
 `CLAUDE.md` or `.claude/settings.json`.

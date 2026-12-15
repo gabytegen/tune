@@ -100,3 +100,30 @@ test('a broken settings file is never overwritten', () => {
   // the CLAUDE.md change made before the failure is recorded, so undo can reverse it
   assert.match(run('tune.mjs', ['undo'], { config }).out, /removed tune rules/);
 });
+
+test('apply says so when denyReads is not keyed by project', () => {
+  const { config, project } = setup();
+  const plan = path.join(config, 'plan2.json');
+  fs.writeFileSync(plan, JSON.stringify({ globalRules: ['x'], denyReads: ['node_modules'] }));
+  const r = run('tune.mjs', ['apply', plan], { config });
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /skipped denyReads/);
+  assert.equal(fs.existsSync(path.join(project, '.claude', 'settings.local.json')), false);
+});
+
+test('dot folders can be blocked, and undo removes a settings file tune created', () => {
+  const { config, project } = setup();
+  const f = path.join(project, '.claude', 'settings.local.json');
+  const plan = path.join(config, 'plan3.json');
+  fs.writeFileSync(plan, JSON.stringify({ denyReads: { [project]: ['.next', '.venv', '.', '..', '/etc'] } }));
+  run('tune.mjs', ['apply', plan], { config });
+  assert.deepEqual(json(f).permissions.deny, ['Read(./.next/**)', 'Read(./.venv/**)']);
+  run('tune.mjs', ['undo'], { config });
+  assert.equal(fs.existsSync(f), false);
+
+  // a file that was already there keeps everything of its own
+  fs.writeFileSync(f, JSON.stringify({ permissions: { deny: ['Read(./secret/**)'] }, model: 'opus' }));
+  run('tune.mjs', ['apply', plan], { config });
+  run('tune.mjs', ['undo'], { config });
+  assert.deepEqual(json(f), { permissions: { deny: ['Read(./secret/**)'] }, model: 'opus' });
+});

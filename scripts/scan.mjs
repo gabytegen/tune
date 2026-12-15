@@ -341,7 +341,9 @@ function resetTime(hitMs, reset, tz) {
 function lockoutSummary(sessions) {
   const seen = new Map(); // one lockout per kind + reset time
   for (const s of sessions) for (const l of s.lockouts) {
-    const key = l.kind + '|' + l.reset;
+    // the actual moment it lifted (to 10 minutes): "resets 11pm" on two days is two lockouts
+    const end = resetTime(l.ts, l.reset, l.tz);
+    const key = l.kind + '|' + (end ? Math.round(end / 600e3) : l.reset + '|' + Math.floor(l.ts / 864e5));
     const prev = seen.get(key);
     if (!prev || l.ts < prev.ts) seen.set(key, l);
   }
@@ -363,8 +365,10 @@ function lockoutSummary(sessions) {
 // ---------- setup: plan, CLAUDE.md and memory sizes ----------
 function lineCount(f) { try { return fs.readFileSync(f, 'utf8').split('\n').length; } catch { return null; } }
 function setupInfo() {
-  let tier = null;
-  try { const cj = JSON.parse(fs.readFileSync(process.env.CLAUDE_CONFIG_DIR ? path.join(CLAUDE_DIR, '.claude.json') : path.join(HOME, '.claude.json'), 'utf8')); tier = cj.oauthAccount?.organizationRateLimitTier || cj.oauthAccount?.userRateLimitTier || null; } catch {}
+  let tier = null, account = /** @type {any} */ ({});
+  try { const cj = JSON.parse(fs.readFileSync(process.env.CLAUDE_CONFIG_DIR ? path.join(CLAUDE_DIR, '.claude.json') : path.join(HOME, '.claude.json'), 'utf8')); account = cj.oauthAccount || {}; } catch {}
+  // the plan is in organizationType (claude_pro); a Pro account's limit tier need not say "pro"
+  tier = [account.organizationType, account.organizationRateLimitTier || account.userRateLimitTier].filter(Boolean).join(', ') || null;
   const plan = !tier ? null : /max/i.test(tier) ? 'max' : /pro/i.test(tier) ? 'pro' : 'other';
   let settings = {};
   try { settings = JSON.parse(fs.readFileSync(path.join(CLAUDE_DIR, 'settings.json'), 'utf8')); } catch {}

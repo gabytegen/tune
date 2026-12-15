@@ -181,18 +181,19 @@ function applySteps(plan, changes, notes) {
   // 4. per-project read blocks -> .claude/settings.local.json (personal)
   for (const [proj, dirs] of Object.entries(plan.denyReads || {})) {
     const dir = expand(proj);
-    if (!fs.existsSync(dir) || !Array.isArray(dirs)) continue;
+    if (Array.isArray(plan.denyReads) || !Array.isArray(dirs)) { notes.push('skipped denyReads: it must be {"/full/project/path": ["node_modules", ...]}'); break; }
+    if (!fs.existsSync(dir)) { notes.push(`skipped blocked reads for ${proj}: folder not found`); continue; }
     const f = path.join(dir, '.claude', 'settings.local.json');
     const st = readJson(f);
     st.permissions ||= {}; st.permissions.deny ||= [];
     const added = [];
     for (const d of dirs) {
       const clean = String(d).replace(/^\.\//, '').replace(/\/+$/, '');
-      if (clean.split('/').includes('..') || !/^[\w@-][\w.@-]*(\/[\w.@-]+)*$/.test(clean)) { notes.push(`skipped odd path: ${d}`); continue; }
+      if (clean.split('/').includes('..') || !/^\.?[\w@-][\w.@-]*(\/[\w.@-]+)*$/.test(clean)) { notes.push(`skipped odd path: ${d}`); continue; }
       const rule = `Read(./${clean}/**)`;
       if (!st.permissions.deny.includes(rule)) { st.permissions.deny.push(rule); added.push(rule); }
     }
-    if (added.length) { writeJson(f, st); changes.push({ type: 'deny', file: f, added }); gitExclude(dir, '.claude/settings.local.json'); }
+    if (added.length) { const created = !fs.existsSync(f); writeJson(f, st); changes.push({ type: 'deny', file: f, added, created }); gitExclude(dir, '.claude/settings.local.json'); }
   }
 
 }
@@ -251,8 +252,10 @@ function undo() {
       } else if (c.type === 'allow' || c.type === 'deny') {
         const st = readJson(c.file);
         const list = st.permissions?.[c.type] || [];
-        st.permissions[c.type] = list.filter((r) => !c.added.includes(r));
-        writeJson(c.file, st);
+        const left = list.filter((r) => !c.added.includes(r));
+        setKey(st, ['permissions', c.type], left.length ? left : undefined);
+        if (c.created && !Object.keys(st).length) fs.rmSync(c.file, { force: true });
+        else writeJson(c.file, st);
         done.push(`removed ${c.added.length} ${c.type} rule(s)`);
       } else if (c.type === 'key') {
         const st = readJson(c.file);

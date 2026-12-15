@@ -69,3 +69,25 @@ test('scan writes nothing outside the tune folder', () => {
   assert.deepEqual(fs.readdirSync(config).sort(), ['projects', 'tune']);
   assert.ok(fs.existsSync(path.join(config, 'tune', 'last-scan.json')));
 });
+
+test('scan counts limit hits on different days that reset at the same clock time', () => {
+  const config = tempConfig();
+  const day = 24 * 60;
+  for (const d of [1, 2, 3]) writeSession(config, '-work-app', `day${d}`, [rec.human('build the page', d * day + 2), rec.reply(d * day + 1), rec.limit(d * day)]);
+  // the same lockout, seen again in another chat a minute later
+  writeSession(config, '-work-app', 'again', [rec.human('try again', day - 1), rec.limit(day - 1)]);
+  const { out } = run('scan.mjs', ['--days', '30', '--json'], { config });
+  assert.equal(JSON.parse(out).metrics.limitHits, 3);
+});
+
+test('scan reads the plan from the account type, not only the limit tier', () => {
+  for (const [organizationType, organizationRateLimitTier, plan] of [
+    ['claude_pro', 'default_other', 'pro'], ['claude_max', 'default_claude_max_5x', 'max'], [undefined, 'default_claude_max_20x', 'max'], [undefined, undefined, null],
+  ]) {
+    const config = tempConfig();
+    fs.writeFileSync(path.join(config, '.claude.json'), JSON.stringify({ oauthAccount: { organizationType, organizationRateLimitTier } }));
+    writeSession(config, '-work-app', 'a', [rec.human('build the page', 20), rec.reply(19)]);
+    const { out } = run('scan.mjs', ['--days', '30', '--json'], { config });
+    assert.equal(JSON.parse(out).setup.plan, plan);
+  }
+});

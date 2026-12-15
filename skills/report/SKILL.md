@@ -3,7 +3,7 @@ name: report
 description: Show what changed since the last /tune:up, from the user's own history and real limit readings. Run only when the user types /tune:report.
 disable-model-invocation: true
 model: sonnet
-allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/*)
+allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---
 
 # /tune:report
