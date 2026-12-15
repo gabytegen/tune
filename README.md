@@ -8,7 +8,7 @@
 usage limit. tune reads your last 30 days of Claude Code on your own computer, shows
 you where the limit went, and fixes it with one yes.
 
-**Over three months of real Claude Code history, tune's settings would have cut usage by an
+**Replayed over three months of real Claude Code history, tune's settings cut usage by an
 estimated 41%** (15% to 52% by month, depending on how long the chats ran). Run
 `npm run estimate` to see your own.
 
