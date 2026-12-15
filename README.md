@@ -10,22 +10,29 @@ you where the limit went, and fixes it with one yes.
 
 **Replayed over three months of real Claude Code history, tune's settings cut usage by an
 estimated 41%** (15% to 52% by month, and varies by user, depending on how long the
-chats run). Once it is installed, run this in a terminal to see your own:
-
-```
-node ~/.claude/plugins/marketplaces/tune/bench/estimate.mjs
-```
+chats run). See your own under [Measuring it](#measuring-it).
 
 ## Install
 
-In Claude Code:
+Type these in Claude Code, one at a time:
 
-```
-/plugin marketplace add gabytegen/tune
-/plugin install tune@tune
-```
+1. Add tune:
 
-Then open a new chat and type `/tune:up`.
+   ```
+   /plugin marketplace add gabytegen/tune
+   ```
+
+2. Install it:
+
+   ```
+   /plugin install tune@tune
+   ```
+
+3. Open a new chat and start it:
+
+   ```
+   /tune:up
+   ```
 
 <p align="center"><img src="docs/preview.svg" width="640" alt="Example: /tune:up shows limit hits, hours locked out, the costliest chat and corrections, then five fixes with an Apply all button"></p>
 
@@ -127,7 +134,13 @@ match. The idea of turning history into rules is also in
 
 ## Measuring it
 
-The command at the top of this page replays your own Claude Code history and prices
+Once tune is installed, run this in a terminal:
+
+```
+node ~/.claude/plugins/marketplaces/tune/bench/estimate.mjs
+```
+
+It replays your own Claude Code history and prices
 what the same replies would have cost with tune's settings and rules in place. It covers
 the last 30 days; `--from` and `--to` pick a date range (use the days before you ran
 `/tune:up`). In a clone of this repo, `npm run estimate` does the same, and
