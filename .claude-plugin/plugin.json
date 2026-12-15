@@ -1,0 +1,18 @@
+{
+  "name": "tune",
+  "version": "2.2.0",
+  "description": "Stop running out of Claude. Reads your own Claude Code history on your computer, shows where your usage limit went, and fixes it with one yes.",
+  "author": {
+    "name": "Gaby Tegen",
+    "url": "https://github.com/gabytegen"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "usage-limits",
+    "tokens",
+    "context",
+    "claude-md",
+    "subagents",
+    "status-line"
+  ]
+}

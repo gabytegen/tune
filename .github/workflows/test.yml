@@ -1,0 +1,25 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 18 }
+          - { os: ubuntu-latest, node: 22 }
+          - { os: macos-latest, node: 22 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm run check
+      - name: types
+        if: matrix.node == 22 && matrix.os == 'ubuntu-latest'
+        run: npm install --no-package-lock --no-audit --no-fund && npm run typecheck
+      - run: npm test
+      - name: manifests are valid JSON
+        run: for f in .claude-plugin/*.json hooks/hooks.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done

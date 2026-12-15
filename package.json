@@ -1,0 +1,20 @@
+{
+  "name": "claude-tune",
+  "version": "2.2.0",
+  "private": true,
+  "description": "Claude Code plugin: stop running out of Claude.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "for f in scripts/*.mjs bench/*.mjs; do node --check \"$f\" || exit 1; done",
+    "typecheck": "tsc -p jsconfig.json",
+    "replay": "node bench/replay.mjs --days 30",
+    "estimate": "node bench/estimate.mjs --days 30"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/node": "26.2.0",
+    "typescript": "7.0.2"
+  }
+}

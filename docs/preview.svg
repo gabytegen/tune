@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="550" viewBox="0 0 640 550" role="img" aria-label="Example /tune:up summary">
+<rect width="640" height="550" rx="12" fill="#16181D"/>
+<rect width="640" height="40" rx="12" fill="#20232A"/><rect y="28" width="640" height="12" fill="#20232A"/>
+<circle cx="24" cy="20" r="6" fill="#FF5F57"/><circle cx="44" cy="20" r="6" fill="#FEBC2E"/><circle cx="64" cy="20" r="6" fill="#28C840"/>
+<text x="320" y="25" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#8B8F98">claude</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5">
+<text x="28" y="64" fill="#E8E6E3" font-weight="600" xml:space="preserve">&gt; /tune:up</text>
+<text x="28" y="108" fill="#8B8F98" xml:space="preserve">In the last 30 days (212 chats):</text>
+<text x="28" y="130" fill="#F2B66D" xml:space="preserve">• You hit your limit 9 times, about 31 hours locked out of</text>
+<text x="28" y="152" fill="#F2B66D" xml:space="preserve">  Claude Code and the Claude app.</text>
+<text x="28" y="174" fill="#D7D9DE" xml:space="preserve">• Most replies ran on Opus, the model that uses the limit</text>
+<text x="28" y="196" fill="#D7D9DE" xml:space="preserve">  fastest, mostly for routine edits.</text>
+<text x="28" y="218" fill="#D7D9DE" xml:space="preserve">• Your longest chat (“fix the login page”, Tue) re-read itself</text>
+<text x="28" y="240" fill="#D7D9DE" xml:space="preserve">  so much that each reply cost as much as 20 short ones.</text>
+<text x="28" y="262" fill="#D7D9DE" xml:space="preserve">• You corrected Claude 41 times; most often it changed more</text>
+<text x="28" y="284" fill="#D7D9DE" xml:space="preserve">  than you asked (14x).</text>
+<text x="28" y="328" fill="#8B8F98" xml:space="preserve">Fixes:</text>
+<text x="28" y="350" fill="#9FD39A" xml:space="preserve">1. Default to Sonnet; type /model opus for hard tasks.</text>
+<text x="28" y="372" fill="#9FD39A" xml:space="preserve">2. Status line showing your 5-hour and weekly limits.</text>
+<text x="28" y="394" fill="#9FD39A" xml:space="preserve">3. Rule: change only what was asked; list other ideas instead.</text>
+<text x="28" y="416" fill="#9FD39A" xml:space="preserve">4. Rule (api project): tests run with pnpm test --filter api.</text>
+<text x="28" y="438" fill="#9FD39A" xml:space="preserve">5. Stop Claude reading node_modules and dist.</text>
+<text x="28" y="482" fill="#E8E6E3" font-weight="600" xml:space="preserve">Apply these fixes?</text>
+<rect x="28" y="500" width="101.2" height="30" rx="7" fill="#D97757"/>
+<text x="78.6" y="520" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#16181D">Apply all</text>
+<rect x="139.2" y="500" width="118.80000000000001" height="30" rx="7" fill="#2A2E36"/>
+<text x="198.6" y="520" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#D7D9DE">Let me pick</text>
+<rect x="268.0" y="500" width="83.60000000000001" height="30" rx="7" fill="#2A2E36"/>
+<text x="309.8" y="520" text-anchor="middle" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#D7D9DE">Not now</text>
+</g></svg>

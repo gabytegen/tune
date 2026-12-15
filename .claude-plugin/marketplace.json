@@ -1,0 +1,13 @@
+{
+  "name": "tune",
+  "description": "tune: stop running out of Claude. Fits Claude Code to how you work, from your own history.",
+  "owner": { "name": "Gaby Tegen", "url": "https://github.com/gabytegen" },
+  "plugins": [
+    {
+      "name": "tune",
+      "source": "./",
+      "description": "Shows where your Claude usage limit went and fixes it with one yes.",
+      "version": "2.2.0"
+    }
+  ]
+}
